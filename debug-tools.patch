@@ -1,0 +1,64 @@
+diff --git a/tools/difftest_cli/README.md b/tools/difftest_cli/README.md
+--- a/tools/difftest_cli/README.md
++++ b/tools/difftest_cli/README.md
+@@ -6,0 +7,15 @@
++The optional `DIFFTEST_LIVE_TRACE_PATH` environment variable adds a
++line-buffered UART trace, preserving events before an interrupted run. The
++ordinary timestamped `uart_trace.txt` is still written on completed runs.
++
++An experimental native VS Code frontend is available in
++[`../difftest_vscode`](../difftest_vscode/README.md). It reuses this backend for
++self-test, serial commands, loading, and board tests. Configure Python/port and
++use **Difftest: Open Assistant** in the right sidebar; logs go to `logs/difftest_vscode/`.
++The extension records complete output, pre-run source snapshots, and a live UART
++trace for interrupted runs. Its optional API analysis sends selected, redacted
++evidence to the configured provider and returns read-only debugging advice;
++see the extension README for data and privacy details. Stopping the host
++does not halt or restore the CPU. Official GUI evidence is still required.
++The extension is not included in the existing staged submission or ZIP.
++
+diff --git a/tools/difftest_cli/difftest_cli.py b/tools/difftest_cli/difftest_cli.py
+--- a/tools/difftest_cli/difftest_cli.py
++++ b/tools/difftest_cli/difftest_cli.py
+@@ -15,0 +16 @@
++import os
+@@ -222,0 +224,2 @@
++    live_path: Path | None = field(default_factory=lambda: Path(os.environ["DIFFTEST_LIVE_TRACE_PATH"]) if os.environ.get("DIFFTEST_LIVE_TRACE_PATH") else None)
++    _live_file: object | None = field(default=None, init=False, repr=False)
+@@ -225,0 +229,5 @@
++        if self.live_path:
++            if self._live_file is None:
++                self.live_path.parent.mkdir(parents=True, exist_ok=True)
++                self._live_file = self.live_path.open("w", encoding="utf-8", buffering=1)
++            self._live_file.write(text + "\n")
+@@ -228,0 +237,3 @@
++        if self._live_file is not None:
++            self._live_file.close()
++            self._live_file = None
+diff --git a/tools/run_vivado_sim.bat b/tools/run_vivado_sim.bat
+--- a/tools/run_vivado_sim.bat
++++ b/tools/run_vivado_sim.bat
+@@ -52 +52 @@
+-call xelab tb_alu -snapshot tb_alu_sim -log logs\xelab_tb_alu.log
++call xelab tb_alu -debug typical -snapshot tb_alu_sim -log logs\xelab_tb_alu.log
+@@ -61 +61 @@
+-call xelab tb_batch_cases -snapshot tb_batch_cases_sim -log logs\xelab_tb_batch_cases.log
++call xelab tb_batch_cases -debug typical -snapshot tb_batch_cases_sim -log logs\xelab_tb_batch_cases.log
+@@ -70 +70 @@
+-call xelab tb_pipeline_perf -snapshot tb_pipeline_perf_sim -log logs\xelab_tb_pipeline_perf.log
++call xelab tb_pipeline_perf -debug typical -snapshot tb_pipeline_perf_sim -log logs\xelab_tb_pipeline_perf.log
+@@ -79 +79 @@
+-call xelab tb_pipeline_hazard -snapshot tb_pipeline_hazard_sim -log logs\xelab_tb_pipeline_hazard.log
++call xelab tb_pipeline_hazard -debug typical -snapshot tb_pipeline_hazard_sim -log logs\xelab_tb_pipeline_hazard.log
+@@ -88 +88 @@
+-call xelab tb_custom_fp16 -snapshot tb_custom_fp16_sim -log logs\xelab_tb_custom_fp16.log
++call xelab tb_custom_fp16 -debug typical -snapshot tb_custom_fp16_sim -log logs\xelab_tb_custom_fp16.log
+@@ -97 +97 @@
+-call xelab tb_board_test_controller -snapshot tb_board_test_controller_sim -log logs\xelab_tb_board_test_controller.log
++call xelab tb_board_test_controller -debug typical -snapshot tb_board_test_controller_sim -log logs\xelab_tb_board_test_controller.log
+@@ -106 +106 @@
+-call xelab tb_vga_console -snapshot tb_vga_console_sim -log logs\xelab_tb_vga_console.log
++call xelab tb_vga_console -debug typical -snapshot tb_vga_console_sim -log logs\xelab_tb_vga_console.log
+@@ -115 +115 @@
+-call xelab tb_audio_pwm -snapshot tb_audio_pwm_sim -log logs\xelab_tb_audio_pwm.log
++call xelab tb_audio_pwm -debug typical -snapshot tb_audio_pwm_sim -log logs\xelab_tb_audio_pwm.log
